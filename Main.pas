@@ -23,30 +23,29 @@ type
     destructor Destroy; override;
   end;
 
+  TButtonPanel = class(TPanel)
+  private
+    FButton: TSpeedButton;
+  public
+    constructor Create(AOwner: TComponent); override;
+    property Button: TSpeedButton read FButton;
+  end;
+
   TMainForm = class(TForm)
     PageControl: TPageControl;
     DataSheet: TTabSheet;
     Tree: TTreeView;
     ReviewSheet: TTabSheet;
     PromptPanel: TPanel;
-    PanelA: TPanel;
-    PanelB: TPanel;
-    PanelC: TPanel;
-    PanelD: TPanel;
-    BtnA: TSpeedButton;
-    BtnB: TSpeedButton;
-    BtnC: TSpeedButton;
-    BtnD: TSpeedButton;
     Panel: TPanel;
     ExpandBtn: TButton;
     CollapseBtn: TButton;
     GenerateSheet: TTabSheet;
     Memo: TMemo;
-    InfoPanel: TPanel;
     InfoSheet: TTabSheet;
     InfoLabel: TLabel;
     ScrollBox: TScrollBox;
-    BottomPanel: TPanel;
+    InfoPanel: TPanel;
     procedure FormCreate(Sender: TObject);
     procedure ExpandBtnClick(Sender: TObject);
     procedure AnswerBtnClick(Sender: TObject);
@@ -55,12 +54,14 @@ type
     procedure FormMouseWheel(Sender: TObject; Shift: TShiftState;
       WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
   private
+    FFontSize: Integer;
     FGroups: TArray<TGroup>;
     FNodeToGroup: TDictionary<TTreeNode, TGroup>;
-    FChosenGroup: TGroup;
+    FSelectedGroup: TGroup;
     FCorrectId: Integer;
     FRemainingIds: TArray<Integer>;
     FCorrectIndex: Integer;
+    FPanels: TList<TButtonPanel>;
     procedure GoToSheet(Sheet: TTabSheet);
     procedure ReadMemo;
     procedure StartReview;
@@ -75,6 +76,10 @@ var
 implementation
 
 {$R *.dfm}
+
+const
+  NavigationCaption =
+    'Control left / right to move from page to page. Control X to hide this';
 
 constructor TGroup.Create;
 begin
@@ -91,15 +96,50 @@ end;
 
 //------------------------------------------------------------------------------
 
+constructor TButtonPanel.Create(AOwner: TComponent);
+begin
+  inherited;
+  BevelOuter := bvNone;
+  Caption := '';
+  FButton := TSpeedButton.Create(Self);
+  FButton.Parent := Self;
+  FButton.Align := alClient;
+  FButton.Flat := True;
+end;
+
+//------------------------------------------------------------------------------
+
 procedure TMainForm.FormCreate(Sender: TObject);
+
+  procedure AddPanel;
+  var
+    Panel: TButtonPanel;
+  begin
+    Panel := TButtonPanel.Create(Self);
+    Panel.Parent := ReviewSheet;
+    Panel.Button.Tag := FPanels.Count;
+    Panel.Button.OnClick := AnswerBtnClick;
+    Panel.ParentBackground := False;
+    Panel.Color := clGradientActiveCaption;
+    Panel.Font.Size := FFontSize;
+    Panel.Align := alBottom;
+    Panel.AlignWithMargins := True;
+    Panel.Height := 100;
+    FPanels.Add(Panel);
+  end;
+
 var
   i: Integer;
 begin
   Randomize;
+  FFontSize := 14;
   KeyPreview := True;
+  PromptPanel.Font.Size := FFontSize;
+  FPanels := TList<TButtonPanel>.Create;
+  for i := 0 to 3 do
+    AddPanel;
   for i := 0 to PageControl.PageCount - 1 do
     PageControl.Pages[i].TabVisible := False;
-  BottomPanel.Caption := '  Control 0 - info page. Control 1 - paste notes here. Control 2 - data tree page. Control 3 - review page. Control X - hide this';
   GoToSheet(GenerateSheet);
 end;
 
@@ -196,28 +236,35 @@ begin
 end;
 
 procedure TMainForm.StartReview;
-var
-  i: Integer;
-  TempGroup: TGroup;
-  Group: TGroup;
-begin
-  FChosenGroup := FNodeToGroup[Tree.Selected];
 
-  if FChosenGroup.Cards.Count = 0 then begin
-    TempGroup := TGroup.Create;
-    for Group in FChosenGroup.Groups do begin
-      TempGroup.Cards.AddRange(Group.Cards);
-    end;
-    FChosenGroup := TempGroup;
-    if TempGroup.Cards.Count = 0 then
-      Exit;
+  procedure AddAllCards(Source, Destination: TGroup);
+  var
+    Group: TGroup;
+  begin
+    Destination.Cards.AddRange(Source.Cards);
+    for Group in Source.Groups do
+      AddAllCards(Group, Destination);
   end;
 
-  GoToSheet(ReviewSheet);
+var
+  i: Integer;
+  Group: TGroup;
+  Node: TTreeNode;
+begin
+  FSelectedGroup := TGroup.Create;
+
+  for i := 0 to Tree.SelectionCount - 1 do begin
+    Node := Tree.Selections[i];
+    Group := FNodeToGroup[Node];
+    AddAllCards(Group, FSelectedGroup);
+  end;
+
   FRemainingIds := [];
-  SetLength(FRemainingIds, FChosenGroup.Cards.Count);
-  for i := 1 to FChosenGroup.Cards.Count - 1 do
+  SetLength(FRemainingIds, FSelectedGroup.Cards.Count);
+  for i := 1 to FSelectedGroup.Cards.Count - 1 do
     FRemainingIds[i] := i;
+
+  GoToSheet(ReviewSheet);
   AskQuestion;
 end;
 
@@ -226,7 +273,6 @@ var
   a: Integer;
   i: Integer;
   IdCount: Integer;
-  Btns: TArray<TSpeedButton>;
   TakenIds: THashSet<Integer>;
   WrongId: Integer;
 begin
@@ -240,22 +286,21 @@ begin
   FCorrectId := FRemainingIds[a];
   Delete(FRemainingIds, a, 1);
   FCorrectIndex := Random(3);
-  PromptPanel.Caption := FChosenGroup.Cards[FCorrectId].Left;
-  Btns := [BtnA, BtnB, BtnC, BtnD];
-  Btns[FCorrectIndex].Caption := FChosenGroup.Cards[FCorrectId].Right;
+  PromptPanel.Caption := FSelectedGroup.Cards[FCorrectId].Left;
+  FPanels[FCorrectIndex].Button.Caption := FSelectedGroup.Cards[FCorrectId].Right;
 
-  IdCount := (FChosenGroup.Cards.Count);
+  IdCount := (FSelectedGroup.Cards.Count);
 
   TakenIds := THashSet<Integer>.Create;
   try
     TakenIds.Add(FCorrectId);
-    for i := 0 to Length(Btns) - 1 do begin
+    for i := 0 to FPanels.Count - 1 do begin
       if i <> FCorrectIndex then begin
         repeat
           WrongId := Random(IdCount);
         until not TakenIds.Contains(WrongId);
         TakenIds.Add(WrongId);
-        Btns[i].Caption := FChosenGroup.Cards[WrongId].Right;
+        FPanels[i].Button.Caption := FSelectedGroup.Cards[WrongId].Right;
       end;
     end;
   finally
@@ -278,66 +323,24 @@ end;
 
 procedure TMainForm.ClearVars;
 begin
-  FChosenGroup := Default(TGroup);
+  FSelectedGroup := Default(TGroup);
   FCorrectId := 0;
   FRemainingIds := [];
   FCorrectIndex := 0;
 end;
 
-procedure TMainForm.FormKeyDown(Sender: TObject; var Key: Word;
-  Shift: TShiftState);
-var
-//  Group: TGroup;
-  c: Char;
-  i: Integer;
-begin
-  if ssCtrl in Shift then begin
-    if Key = Ord('X') then
-      BottomPanel.Visible := not BottomPanel.Visible;
-    c := IntToStr(PageControl.PageCount - 1)[1];
-    if (Key >= Ord('0')) and (Key <= Ord(c)) then begin
-
-      i := StrToInt(Char(Key));
-
-      {clear data as needed}
-
-      GoToSheet(PageControl.Pages[i]);
-    end;
-  end;
-
-  if PageControl.ActivePage = GenerateSheet then begin
-    if (Key = VK_RETURN) and (ssCtrl in Shift)
-    and (Memo.Text <> '') then
-      ReadMemo;
-  end else if PageControl.ActivePage = DataSheet then begin
-    if (Key = VK_RETURN) and (ssCtrl in Shift)
-//    and (FNodeToGroup.TryGetValue(Tree.Selected, Group))
-//    and (Group.Cards.Count > 3)
-    then
-      StartReview;
-  end else if PageControl.ActivePage = ReviewSheet then begin
-    if Char(Key) = 'Q' then
-      AnswerBtn(0)
-    else if Char(Key) = 'W' then
-      AnswerBtn(1)
-    else if Char(Key) = 'E' then
-      AnswerBtn(2)
-    else if Char(Key) = 'R' then
-      AnswerBtn(3);
-  end;
-end;
-
 procedure TMainForm.GoToSheet(Sheet: TTabSheet);
 begin
   if Sheet = InfoSheet then
-    InfoPanel.Caption := '  Info and settings found here'
+    InfoPanel.Caption := 'Info and settings found here'
   else if Sheet = GenerateSheet then
-    InfoPanel.Caption := '  Paste formatted notes into the box, then press Control + Enter'
+    InfoPanel.Caption := 'Paste formatted notes into the box, then press Control + Enter'
   else if Sheet = DataSheet then
-    InfoPanel.Caption := '  Pick a group with at least 4 notes, then press Control + Enter'
+    InfoPanel.Caption := 'Pick a group with at least 4 notes, then press Control + Enter'
   else if Sheet = ReviewSheet then
-    InfoPanel.Caption := '  Keys Q, W, E, and R can be used to answer';
+    InfoPanel.Caption := 'Keys Q, W, E, and R can be used to answer';
 
+  InfoPanel.Caption := '  ' + InfoPanel.Caption + '. | ' + NavigationCaption;
   PageControl.ActivePage := Sheet;
 end;
 
@@ -351,18 +354,69 @@ begin
   end;
 end;
 
+procedure TMainForm.FormKeyDown(Sender: TObject; var Key: Word;
+  Shift: TShiftState);
+var
+  c: Char;
+  i: Integer;
+  NewInd: Integer;
+begin
+  if ssCtrl in Shift then begin
+
+    if (Key = VK_RETURN)
+    and (PageControl.ActivePage = GenerateSheet) then
+      ReadMemo
+    else if (Key = VK_RETURN)
+    and (PageControl.ActivePage = DataSheet) then
+      StartReview
+    else if Key = VK_LEFT then begin
+      NewInd := PageControl.ActivePageIndex - 1;
+      if NewInd <> -1 then
+        GoToSheet(PageControl.Pages[NewInd]);
+    end else if Key = VK_RIGHT then begin
+      NewInd := PageControl.ActivePageIndex + 1;
+      if NewInd <> PageControl.PageCount then
+        GoToSheet(PageControl.Pages[NewInd]);
+    end;
+
+    if Key = Ord('X') then
+      InfoPanel.Visible := not InfoPanel.Visible;
+    c := IntToStr(PageControl.PageCount - 1)[1];
+    if (Key >= Ord('0')) and (Key <= Ord(c)) then begin
+
+      i := StrToInt(Char(Key));
+
+      {clear data?}
+
+      GoToSheet(PageControl.Pages[i]);
+    end;
+  end else begin
+    if PageControl.ActivePage = ReviewSheet then begin
+      if Char(Key) = 'Q' then
+        AnswerBtn(0)
+      else if Char(Key) = 'W' then
+        AnswerBtn(1)
+      else if Char(Key) = 'E' then
+        AnswerBtn(2)
+      else if Char(Key) = 'R' then
+        AnswerBtn(3);
+    end;
+  end;
+end;
+
 {
 
 *to do
 
-make it possible to re- enter data
-make it possible to review all the subgroups in a group
+figure out why control left / right doesn't work during review but not before
+
+when re- entering data, end current quiz
 display card notes
 handle picking the right answer / wrong answer
 FGroups - should be ObjectList
 make it possible to paste in OR use a txt file
 make it possible to quit halfway through a quiz
-make it possible to review multiple groups at once with ctrl click
+store which words often get answered wrong
 
 }
 

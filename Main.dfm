@@ -10,6 +10,7 @@ object MainForm: TMainForm
   Font.Height = -12
   Font.Name = 'Segoe UI'
   Font.Style = []
+  KeyPreview = True
   WindowState = wsMaximized
   OnCreate = FormCreate
   OnKeyDown = FormKeyDown
@@ -17,12 +18,14 @@ object MainForm: TMainForm
   TextHeight = 15
   object PageControl: TPageControl
     Left = 0
-    Top = 40
+    Top = 30
     Width = 796
-    Height = 434
+    Height = 474
     ActivePage = DataSheet
     Align = alClient
     TabOrder = 0
+    ExplicitTop = 70
+    ExplicitHeight = 434
     object InfoSheet: TTabSheet
       Caption = 'Info'
       ImageIndex = 3
@@ -30,9 +33,10 @@ object MainForm: TMainForm
         Left = 0
         Top = 0
         Width = 788
-        Height = 404
+        Height = 444
         Align = alClient
         TabOrder = 0
+        ExplicitHeight = 404
         object InfoLabel: TLabel
           Left = 10
           Top = 10
@@ -57,11 +61,11 @@ object MainForm: TMainForm
         Left = 0
         Top = 0
         Width = 788
-        Height = 404
+        Height = 444
         Align = alClient
         ScrollBars = ssVertical
         TabOrder = 0
-        ExplicitHeight = 434
+        ExplicitHeight = 404
       end
     end
     object DataSheet: TTabSheet
@@ -72,12 +76,14 @@ object MainForm: TMainForm
         Left = 3
         Top = 43
         Width = 782
-        Height = 358
+        Height = 398
         Align = alClient
         BorderStyle = bsNone
         Indent = 19
+        MultiSelect = True
         ReadOnly = True
         TabOrder = 0
+        ExplicitHeight = 358
       end
       object Panel: TPanel
         Left = 0
@@ -115,118 +121,17 @@ object MainForm: TMainForm
         Left = 3
         Top = 3
         Width = 782
-        Height = 210
+        Height = 438
         Align = alClient
         BevelOuter = bvNone
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clWindowText
+        Font.Height = -24
+        Font.Name = 'Segoe UI'
+        Font.Style = []
+        ParentFont = False
         TabOrder = 0
-        ExplicitHeight = 240
-      end
-      object PanelA: TPanel
-        AlignWithMargins = True
-        Left = 3
-        Top = 219
-        Width = 782
-        Height = 41
-        Align = alBottom
-        BevelOuter = bvNone
-        Color = clGradientActiveCaption
-        ParentBackground = False
-        TabOrder = 1
-        ExplicitTop = 249
-        object BtnA: TSpeedButton
-          Left = 0
-          Top = 0
-          Width = 782
-          Height = 41
-          Align = alClient
-          Flat = True
-          OnClick = AnswerBtnClick
-          ExplicitLeft = 80
-          ExplicitTop = 8
-          ExplicitWidth = 23
-          ExplicitHeight = 22
-        end
-      end
-      object PanelB: TPanel
-        AlignWithMargins = True
-        Left = 3
-        Top = 266
-        Width = 782
-        Height = 41
-        Align = alBottom
-        BevelOuter = bvNone
-        Color = clGradientActiveCaption
-        ParentBackground = False
-        TabOrder = 2
-        ExplicitTop = 296
-        object BtnB: TSpeedButton
-          Tag = 1
-          Left = 0
-          Top = 0
-          Width = 782
-          Height = 41
-          Align = alClient
-          Flat = True
-          OnClick = AnswerBtnClick
-          ExplicitLeft = 88
-          ExplicitTop = 16
-          ExplicitWidth = 23
-          ExplicitHeight = 22
-        end
-      end
-      object PanelC: TPanel
-        AlignWithMargins = True
-        Left = 3
-        Top = 313
-        Width = 782
-        Height = 41
-        Align = alBottom
-        BevelOuter = bvNone
-        Color = clGradientActiveCaption
-        ParentBackground = False
-        TabOrder = 3
-        ExplicitTop = 343
-        object BtnC: TSpeedButton
-          Tag = 2
-          Left = 0
-          Top = 0
-          Width = 782
-          Height = 41
-          Align = alClient
-          Flat = True
-          OnClick = AnswerBtnClick
-          ExplicitLeft = 96
-          ExplicitTop = 24
-          ExplicitWidth = 23
-          ExplicitHeight = 22
-        end
-      end
-      object PanelD: TPanel
-        AlignWithMargins = True
-        Left = 3
-        Top = 360
-        Width = 782
-        Height = 41
-        Align = alBottom
-        BevelOuter = bvNone
-        Color = clGradientActiveCaption
-        ParentBackground = False
-        TabOrder = 4
-        ExplicitTop = 390
-        object BtnD: TSpeedButton
-          Tag = 3
-          Left = 0
-          Top = 0
-          Width = 782
-          Height = 41
-          Align = alClient
-          Flat = True
-          OnClick = AnswerBtnClick
-          ExplicitLeft = 104
-          ExplicitTop = 32
-          ExplicitWidth = 23
-          ExplicitHeight = 22
-        end
+        ExplicitHeight = 210
       end
     end
   end
@@ -234,21 +139,11 @@ object MainForm: TMainForm
     Left = 0
     Top = 0
     Width = 796
-    Height = 40
+    Height = 30
     Align = alTop
     Alignment = taLeftJustify
     BevelOuter = bvNone
     Caption = 'Words here'
     TabOrder = 1
-  end
-  object BottomPanel: TPanel
-    Left = 0
-    Top = 474
-    Width = 796
-    Height = 30
-    Align = alBottom
-    Alignment = taLeftJustify
-    BevelOuter = bvNone
-    TabOrder = 2
   end
 end
