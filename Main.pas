@@ -48,6 +48,8 @@ type
     GeneratePanel: TPanel;
     GenerateBtn: TButton;
     StartReviewBtn: TButton;
+    SettingsSheet: TTabSheet;
+    LeftRightGroup: TRadioGroup;
     procedure FormCreate(Sender: TObject);
     procedure ExpandBtnClick(Sender: TObject);
     procedure AnswerBtnClick(Sender: TObject);
@@ -288,8 +290,14 @@ begin
   FCorrectId := FRemainingIds[a];
   Delete(FRemainingIds, a, 1);
   FCorrectIndex := Random(3);
-  PromptPanel.Caption := FSelectedGroup.Cards[FCorrectId].Left;
-  FPanels[FCorrectIndex].Button.Caption := FSelectedGroup.Cards[FCorrectId].Right;
+
+  if LeftRightGroup.ItemIndex = 0 then begin
+    PromptPanel.Caption := FSelectedGroup.Cards[FCorrectId].Left;
+    FPanels[FCorrectIndex].Button.Caption := FSelectedGroup.Cards[FCorrectId].Right;
+  end else begin
+    PromptPanel.Caption := FSelectedGroup.Cards[FCorrectId].Right;
+    FPanels[FCorrectIndex].Button.Caption := FSelectedGroup.Cards[FCorrectId].Left;
+  end;
 
   IdCount := (FSelectedGroup.Cards.Count);
 
@@ -302,7 +310,11 @@ begin
           WrongId := Random(IdCount);
         until not TakenIds.Contains(WrongId);
         TakenIds.Add(WrongId);
-        FPanels[i].Button.Caption := FSelectedGroup.Cards[WrongId].Right;
+
+        if LeftRightGroup.ItemIndex = 0 then
+          FPanels[i].Button.Caption := FSelectedGroup.Cards[WrongId].Right
+        else
+          FPanels[i].Button.Caption := FSelectedGroup.Cards[WrongId].Left;
       end;
     end;
   finally
@@ -375,6 +387,8 @@ end;
 
 *to do
 
+have a setting for showing 'right' or 'left' side of card
+  when this value is changed, the test needs to restart
 have a setting for looping infinitely or not
 make it possible to practice entering verb forms
 control left right doesn't work as expected

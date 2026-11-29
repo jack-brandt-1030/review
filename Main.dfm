@@ -21,11 +21,26 @@ object MainForm: TMainForm
     Top = 0
     Width = 796
     Height = 504
-    ActivePage = DataSheet
+    ActivePage = SettingsSheet
     Align = alClient
     TabOrder = 0
-    ExplicitTop = 30
-    ExplicitHeight = 474
+    object SettingsSheet: TTabSheet
+      Caption = 'Settings'
+      ImageIndex = 4
+      object LeftRightGroup: TRadioGroup
+        Left = 0
+        Top = 0
+        Width = 788
+        Height = 60
+        Align = alTop
+        Caption = 'Prompt ...'
+        ItemIndex = 0
+        Items.Strings = (
+          #39'Left'#39' side of card'
+          #39'Right'#39' side of card')
+        TabOrder = 0
+      end
+    end
     object InfoSheet: TTabSheet
       Caption = 'Info'
       ImageIndex = 3
