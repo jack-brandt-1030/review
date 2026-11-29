@@ -45,7 +45,6 @@ type
     InfoSheet: TTabSheet;
     InfoLabel: TLabel;
     ScrollBox: TScrollBox;
-    InfoPanel: TPanel;
     procedure FormCreate(Sender: TObject);
     procedure ExpandBtnClick(Sender: TObject);
     procedure AnswerBtnClick(Sender: TObject);
@@ -138,8 +137,6 @@ begin
   FPanels := TList<TButtonPanel>.Create;
   for i := 0 to 3 do
     AddPanel;
-  for i := 0 to PageControl.PageCount - 1 do
-    PageControl.Pages[i].TabVisible := False;
   GoToSheet(GenerateSheet);
 end;
 
@@ -331,16 +328,6 @@ end;
 
 procedure TMainForm.GoToSheet(Sheet: TTabSheet);
 begin
-  if Sheet = InfoSheet then
-    InfoPanel.Caption := 'Info and settings found here'
-  else if Sheet = GenerateSheet then
-    InfoPanel.Caption := 'Paste formatted notes into the box, then press Control + Enter'
-  else if Sheet = DataSheet then
-    InfoPanel.Caption := 'Pick a group with at least 4 notes, then press Control + Enter'
-  else if Sheet = ReviewSheet then
-    InfoPanel.Caption := 'Keys Q, W, E, and R can be used to answer';
-
-  InfoPanel.Caption := '  ' + InfoPanel.Caption + '. | ' + NavigationCaption;
   PageControl.ActivePage := Sheet;
 end;
 
@@ -379,8 +366,6 @@ begin
         GoToSheet(PageControl.Pages[NewInd]);
     end;
 
-    if Key = Ord('X') then
-      InfoPanel.Visible := not InfoPanel.Visible;
     c := IntToStr(PageControl.PageCount - 1)[1];
     if (Key >= Ord('0')) and (Key <= Ord(c)) then begin
 
@@ -408,7 +393,9 @@ end;
 
 *to do
 
-figure out why control left / right doesn't work during review but not before
+handle when the very first group has cards
+
+control left right doesn't work as expected
 
 when re- entering data, end current quiz
 display card notes

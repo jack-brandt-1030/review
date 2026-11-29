@@ -18,14 +18,14 @@ object MainForm: TMainForm
   TextHeight = 15
   object PageControl: TPageControl
     Left = 0
-    Top = 30
+    Top = 0
     Width = 796
-    Height = 474
-    ActivePage = DataSheet
+    Height = 504
+    ActivePage = GenerateSheet
     Align = alClient
     TabOrder = 0
-    ExplicitTop = 70
-    ExplicitHeight = 434
+    ExplicitTop = 30
+    ExplicitHeight = 474
     object InfoSheet: TTabSheet
       Caption = 'Info'
       ImageIndex = 3
@@ -33,10 +33,10 @@ object MainForm: TMainForm
         Left = 0
         Top = 0
         Width = 788
-        Height = 444
+        Height = 474
         Align = alClient
         TabOrder = 0
-        ExplicitHeight = 404
+        ExplicitHeight = 444
         object InfoLabel: TLabel
           Left = 10
           Top = 10
@@ -61,11 +61,11 @@ object MainForm: TMainForm
         Left = 0
         Top = 0
         Width = 788
-        Height = 444
+        Height = 474
         Align = alClient
         ScrollBars = ssVertical
         TabOrder = 0
-        ExplicitHeight = 404
+        ExplicitHeight = 444
       end
     end
     object DataSheet: TTabSheet
@@ -76,14 +76,14 @@ object MainForm: TMainForm
         Left = 3
         Top = 43
         Width = 782
-        Height = 398
+        Height = 428
         Align = alClient
         BorderStyle = bsNone
         Indent = 19
         MultiSelect = True
         ReadOnly = True
         TabOrder = 0
-        ExplicitHeight = 358
+        ExplicitHeight = 398
       end
       object Panel: TPanel
         Left = 0
@@ -121,7 +121,7 @@ object MainForm: TMainForm
         Left = 3
         Top = 3
         Width = 782
-        Height = 438
+        Height = 468
         Align = alClient
         BevelOuter = bvNone
         Font.Charset = DEFAULT_CHARSET
@@ -131,19 +131,8 @@ object MainForm: TMainForm
         Font.Style = []
         ParentFont = False
         TabOrder = 0
-        ExplicitHeight = 210
+        ExplicitHeight = 438
       end
     end
-  end
-  object InfoPanel: TPanel
-    Left = 0
-    Top = 0
-    Width = 796
-    Height = 30
-    Align = alTop
-    Alignment = taLeftJustify
-    BevelOuter = bvNone
-    Caption = 'Words here'
-    TabOrder = 1
   end
 end
