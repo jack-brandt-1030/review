@@ -37,7 +37,7 @@ type
     Tree: TTreeView;
     ReviewSheet: TTabSheet;
     PromptPanel: TPanel;
-    Panel: TPanel;
+    DataPanel: TPanel;
     ExpandBtn: TButton;
     CollapseBtn: TButton;
     GenerateSheet: TTabSheet;
@@ -45,6 +45,9 @@ type
     InfoSheet: TTabSheet;
     InfoLabel: TLabel;
     ScrollBox: TScrollBox;
+    GeneratePanel: TPanel;
+    GenerateBtn: TButton;
+    StartReviewBtn: TButton;
     procedure FormCreate(Sender: TObject);
     procedure ExpandBtnClick(Sender: TObject);
     procedure AnswerBtnClick(Sender: TObject);
@@ -52,6 +55,8 @@ type
     procedure FormKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormMouseWheel(Sender: TObject; Shift: TShiftState;
       WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+    procedure GenerateBtnClick(Sender: TObject);
+    procedure StartReviewBtnClick(Sender: TObject);
   private
     FFontSize: Integer;
     FGroups: TArray<TGroup>;
@@ -132,7 +137,7 @@ var
 begin
   Randomize;
   FFontSize := 14;
-  KeyPreview := True;
+//  KeyPreview := True;
   PromptPanel.Font.Size := FFontSize;
   FPanels := TList<TButtonPanel>.Create;
   for i := 0 to 3 do
@@ -308,7 +313,7 @@ end;
 procedure TMainForm.AnswerBtn(i: Integer);
 begin
   if i = FCorrectIndex then begin
-    ShowMessage('Right!');
+    ShowMessage('Right!'#13#10#13#10'Enter to hide this');
     AskQuestion;
   end;
 end;
@@ -341,51 +346,28 @@ begin
   end;
 end;
 
+procedure TMainForm.GenerateBtnClick(Sender: TObject);
+begin
+  ReadMemo;
+end;
+
+procedure TMainForm.StartReviewBtnClick(Sender: TObject);
+begin
+  StartReview;
+end;
+
 procedure TMainForm.FormKeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
-var
-  c: Char;
-  i: Integer;
-  NewInd: Integer;
 begin
-  if ssCtrl in Shift then begin
-
-    if (Key = VK_RETURN)
-    and (PageControl.ActivePage = GenerateSheet) then
-      ReadMemo
-    else if (Key = VK_RETURN)
-    and (PageControl.ActivePage = DataSheet) then
-      StartReview
-    else if Key = VK_LEFT then begin
-      NewInd := PageControl.ActivePageIndex - 1;
-      if NewInd <> -1 then
-        GoToSheet(PageControl.Pages[NewInd]);
-    end else if Key = VK_RIGHT then begin
-      NewInd := PageControl.ActivePageIndex + 1;
-      if NewInd <> PageControl.PageCount then
-        GoToSheet(PageControl.Pages[NewInd]);
-    end;
-
-    c := IntToStr(PageControl.PageCount - 1)[1];
-    if (Key >= Ord('0')) and (Key <= Ord(c)) then begin
-
-      i := StrToInt(Char(Key));
-
-      {clear data?}
-
-      GoToSheet(PageControl.Pages[i]);
-    end;
-  end else begin
-    if PageControl.ActivePage = ReviewSheet then begin
-      if Char(Key) = 'Q' then
-        AnswerBtn(0)
-      else if Char(Key) = 'W' then
-        AnswerBtn(1)
-      else if Char(Key) = 'E' then
-        AnswerBtn(2)
-      else if Char(Key) = 'R' then
-        AnswerBtn(3);
-    end;
+  if PageControl.ActivePage = ReviewSheet then begin
+    if Char(Key) = '1' then
+      AnswerBtn(0)
+    else if Char(Key) = '2' then
+      AnswerBtn(1)
+    else if Char(Key) = '3' then
+      AnswerBtn(2)
+    else if Char(Key) = '4' then
+      AnswerBtn(3);
   end;
 end;
 
@@ -393,10 +375,9 @@ end;
 
 *to do
 
-handle when the very first group has cards
-
+have a setting for looping infinitely or not
+make it possible to practice entering verb forms
 control left right doesn't work as expected
-
 when re- entering data, end current quiz
 display card notes
 handle picking the right answer / wrong answer

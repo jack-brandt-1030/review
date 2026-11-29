@@ -21,7 +21,7 @@ object MainForm: TMainForm
     Top = 0
     Width = 796
     Height = 504
-    ActivePage = GenerateSheet
+    ActivePage = DataSheet
     Align = alClient
     TabOrder = 0
     ExplicitTop = 30
@@ -59,13 +59,31 @@ object MainForm: TMainForm
       ImageIndex = 2
       object Memo: TMemo
         Left = 0
-        Top = 0
+        Top = 30
         Width = 788
-        Height = 474
+        Height = 444
         Align = alClient
         ScrollBars = ssVertical
         TabOrder = 0
-        ExplicitHeight = 444
+        ExplicitTop = 0
+      end
+      object GeneratePanel: TPanel
+        Left = 0
+        Top = 0
+        Width = 788
+        Height = 30
+        Align = alTop
+        BevelOuter = bvNone
+        TabOrder = 1
+        object GenerateBtn: TButton
+          Left = 10
+          Top = 0
+          Width = 75
+          Height = 25
+          Caption = '&Go'
+          TabOrder = 0
+          OnClick = GenerateBtnClick
+        end
       end
     end
     object DataSheet: TTabSheet
@@ -85,7 +103,7 @@ object MainForm: TMainForm
         TabOrder = 0
         ExplicitHeight = 398
       end
-      object Panel: TPanel
+      object DataPanel: TPanel
         Left = 0
         Top = 0
         Width = 788
@@ -98,7 +116,7 @@ object MainForm: TMainForm
           Top = 5
           Width = 75
           Height = 25
-          Caption = 'Expand'
+          Caption = '&Expand'
           TabOrder = 0
           OnClick = ExpandBtnClick
         end
@@ -107,9 +125,18 @@ object MainForm: TMainForm
           Top = 5
           Width = 75
           Height = 25
-          Caption = 'Collapse'
+          Caption = '&Collapse'
           TabOrder = 1
           OnClick = CollapseBtnClick
+        end
+        object StartReviewBtn: TButton
+          Left = 180
+          Top = 5
+          Width = 75
+          Height = 25
+          Caption = '&Go'
+          TabOrder = 2
+          OnClick = StartReviewBtnClick
         end
       end
     end
